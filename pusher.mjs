@@ -5,6 +5,7 @@ import { readRemote, configureSchedule } from "./core/src/preferences.mjs";
 
 const env = process.env;
 const mode = ["daily", "holidays"].includes(env.PUSH_MODE) ? env.PUSH_MODE : "off";
+let step = "workflow configuration";
 const recipients = [["owner", env.YOUR_LINE_USER_ID]];
 if (env.SECOND_LINE_USER_ID) recipients.push(["guest", env.SECOND_LINE_USER_ID]);
 
@@ -16,15 +17,19 @@ async function current(slot, uid) {
 }
 
 async function verify() {
+  step = "private roster check";
   const result = await checkRoster(env);
   if (result !== "ok") {
     console.error("Private roster check failed (" + result + "). No schedule was registered.");
     throw Error("roster");
   }
   console.log("Configured IDs match the expected channel profiles.");
+  step = "LINE quota, message format and webhook verification";
   const status = await validate(env, { fetch }, env.PROBE === "webhook");
   if (status === "validated-reply-only") console.log("Push quota guard active.");
+  step = "signed schedule registration";
   await configureSchedule(env);
+  step = "schedule readback";
   for (const [slot, uid] of recipients) await current(slot, uid);
   console.log("Signed schedule readback passed. Validation passed without delivery.");
 }
@@ -33,8 +38,10 @@ async function backup() {
   const send = morningBatch(env);
   for (const [slot, uid] of recipients) {
     if (slot === "guest" && mode !== "daily") continue;
+    step = "signed preferences";
     const pref = await current(slot, uid);
     if (pref.paused || pref.sent) continue;
+    step = "quota check and fallback delivery";
     await send({ slot, uid, city: pref.city, mode }, async () => {
       const latest = await current(slot, uid);
       return !latest.paused && !latest.sent && latest.city === pref.city;
@@ -49,7 +56,9 @@ try {
     await verify();
   else if (env.GITHUB_EVENT_NAME === "schedule" && mode !== "off") await backup();
   else throw Error("not enabled");
-} catch {
-  console.error("Check the LINE channel, private recipient settings, signed preference lookup and webhook.");
+} catch (error) {
+  // Only static labels and numeric status codes can reach public Actions logs.
+  const code = Number.isInteger(error?.status) ? " (HTTP " + error.status + ")" : "";
+  console.error("Failed during " + step + code + ".");
   process.exitCode = 1;
 }
