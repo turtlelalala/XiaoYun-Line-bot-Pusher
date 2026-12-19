@@ -10,4 +10,4 @@
 - 用 MORNING_ORIGIN 設定自己管理的正式 Worker HTTPS 根網址，不含路徑和結尾斜線。MORNING_KEY 使用與其相同的獨立隨機密鑰。偏好查詢只傳代號，手動同步時把已核對的 ID 加密交給 Worker。天氣服務不會拿到 LINE ID。讀不到偏好時停止。每個人能在聊天室說「暫停早報」「恢復早報」或「更換城市」。
 - 確認 LINE 回報有限額且上限在 200 以內或恰為 500 才會執行，再把本月已使用量限制在 95 以內，較低方案另留五則。額度不明即停止。收件人、城市、用量與內容不寫入公開日誌。
 - 更換收件人或模式後，務必手動執行 validate 驗證帳號、收件人、偏好連線和訊息格式，並同步具名額上限的簽章設定。清空模式後也要執行一次，讓 Worker 停止。webhook 另讓 LINE 對目前入口發送空事件。兩者都不會推播。
-- 使用[固定版本的共用核心](https://github.com/turtlelalala/XiaoYun-Line-bot/tree/93b8030b18ff817567e359df371d2b07c3a695d2)，每年更新行事曆時同步更新 workflow 版本。GitHub 可能在公開庫長期無活動後停用備援排程。已註冊的收件人由 Worker 負責主排程與 08:37 補送，無需持續喚醒主機。
+- 使用[固定版本的共用核心](https://github.com/turtlelalala/XiaoYun-Line-bot/tree/f192ce072064f4e8fd5929341437021eacc2afd5)，每年更新行事曆時同步更新 workflow 版本。GitHub 可能在公開庫長期無活動後停用備援排程。已註冊的收件人由 Worker 負責主排程與 08:37 補送，無需持續喚醒主機。
