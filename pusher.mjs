@@ -1,21 +1,39 @@
 import { readFileSync } from "node:fs";
 import { validate } from "./core/src/check.mjs";
 import { run } from "./core/src/digest.mjs";
+import { readRemote } from "./core/src/preferences.mjs";
 
 const config = JSON.parse(readFileSync(new URL("./config.json", import.meta.url), "utf8"));
 const env = { ...process.env, CAT_BIRTHDAY: config.birth_date };
-try {
+
+async function sendOrVerify(uid, guest) {
+  if (!/^U[a-f0-9]{32}$/i.test(uid || "")) throw Error("recipient");
+  const settings = { ...env, YOUR_LINE_USER_ID: uid, WEATHER_ONLY: guest };
   if (env.ACTION === "verify") {
-    await validate(env, { fetch }, env.PROBE === "webhook");
-    console.log("Validation passed. No recipient message was sent.");
-  } else if (env.GITHUB_EVENT_NAME === "schedule" && env.GITHUB_REF === "refs/heads/main") {
-    const status = await run(env);
-    if (status === "missing-settings") throw new Error("missing settings");
-    console.log("Schedule evaluated.");
-  } else {
-    console.log("No scheduled action.");
+    await validate(settings, { fetch }, env.PROBE === "webhook" && !guest);
+    const pref = await readRemote(env.MORNING_ORIGIN, env.MORNING_KEY, uid);
+    if (typeof pref.paused !== "boolean") throw Error("preferences");
+    return;
   }
+  if (
+    env.GITHUB_EVENT_NAME !== "schedule" ||
+    env.GITHUB_REF !== "refs/heads/main" ||
+    env.ACTION !== "scheduled" ||
+    (guest && env.PUSH_MODE !== "daily")
+  )
+    return;
+  const pref = await readRemote(env.MORNING_ORIGIN, env.MORNING_KEY, uid);
+  if (pref.paused) return;
+  const result = await run({ ...settings, CITY: pref.city });
+  if (result === "missing-settings") throw Error("missing settings");
+}
+
+try {
+  await sendOrVerify(env.YOUR_LINE_USER_ID, false);
+  const guest = env.SECOND_LINE_USER_ID;
+  if (guest && guest !== env.YOUR_LINE_USER_ID) await sendOrVerify(guest, true);
+  console.log(env.ACTION === "verify" ? "Validation passed without delivery." : "Schedule evaluated.");
 } catch {
-  console.error("Check the LINE channel, recipient secret, message format and webhook configuration privately.");
+  console.error("Check the LINE channel, private recipient settings, signed preference lookup and webhook.");
   process.exitCode = 1;
 }

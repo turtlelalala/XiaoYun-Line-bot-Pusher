@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: turtlelalala/XiaoYun-Line-bot
-          ref: e456e0da43a0dab2ab6aacfc41872218c7c4ce12
+          ref: 149aa0cf553e3ebcdb6b09b911c53eac06bc2af7
           path: core
           persist-credentials: false
           sparse-checkout: src
@@ -47,3 +47,6 @@ jobs:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           YOUR_LINE_USER_ID: ${{ secrets.YOUR_LINE_USER_ID }}
           KNOWN_DATE: ${{ secrets.KNOWN_DATE }}
+          MORNING_KEY: ${{ secrets.MORNING_KEY }}
+          MORNING_ORIGIN: ${{ secrets.MORNING_ORIGIN }}
+          SECOND_LINE_USER_ID: ${{ secrets.SECOND_LINE_USER_ID }}
