@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: turtlelalala/XiaoYun-Line-bot
-          ref: f192ce072064f4e8fd5929341437021eacc2afd5
+          ref: 43c0068a1fd41a7b38661e942bda8bd2c825a733
           path: core
           persist-credentials: false
           sparse-checkout: src
@@ -42,11 +42,11 @@ jobs:
       - name: Validate or run the single opted-in schedule
         run: node pusher.mjs
         env:
-          ACTION: ${{ github.event_name == 'schedule' && 'scheduled' || 'verify' }}
           PROBE: ${{ inputs.check }}
           PUSH_MODE: ${{ vars.PUSH_MODE }}
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
           YOUR_LINE_USER_ID: ${{ secrets.YOUR_LINE_USER_ID }}
+          CAT_BIRTHDAY: ${{ secrets.CAT_BIRTHDAY }}
           KNOWN_DATE: ${{ secrets.KNOWN_DATE }}
           MORNING_KEY: ${{ secrets.MORNING_KEY }}
           MORNING_ORIGIN: ${{ secrets.MORNING_ORIGIN }}
