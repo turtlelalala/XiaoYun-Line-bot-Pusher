@@ -38,6 +38,7 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '24'
+      - run: node --test test/*.test.mjs
       - name: Validate or run the single opted-in schedule
         run: node pusher.mjs
         env:
@@ -50,3 +51,4 @@ jobs:
           MORNING_KEY: ${{ secrets.MORNING_KEY }}
           MORNING_ORIGIN: ${{ secrets.MORNING_ORIGIN }}
           SECOND_LINE_USER_ID: ${{ secrets.SECOND_LINE_USER_ID }}
+          ROSTER_CHECK: ${{ github.event_name == 'workflow_dispatch' && secrets.ROSTER_CHECK || '' }}

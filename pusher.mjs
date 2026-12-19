@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { checkRoster } from "./roster.mjs";
 import { validate } from "./core/src/check.mjs";
 import { run } from "./core/src/digest.mjs";
 import { readRemote, configureSchedule } from "./core/src/preferences.mjs";
@@ -29,6 +30,14 @@ async function sendOrVerify(uid, guest) {
 }
 
 try {
+  if (env.ACTION === "verify") {
+    const result = await checkRoster(env);
+    if (result !== "ok") {
+      console.error("Private roster check failed (" + result + "). No schedule was registered.");
+      throw Error("roster");
+    }
+    console.log("Private roster matches the channel profiles in order.");
+  }
   await sendOrVerify(env.YOUR_LINE_USER_ID, false);
   const guest = env.SECOND_LINE_USER_ID;
   if (guest && guest !== env.YOUR_LINE_USER_ID) await sendOrVerify(guest, true);
