@@ -32,3 +32,19 @@ test("verify strictly matches both profiles without sending a message", async ()
     "profile-mismatch",
   );
 });
+test("invitation mode validates the owner, never guesses a recipient, and excludes direct enrolment", async () => {
+  const opts = { ...env, SECOND_LINE_USER_ID: "", GUEST_INVITE: "123456" };
+  const calls = [];
+  assert.equal(
+    await checkRoster(opts, (u, o) => {
+      calls.push(u);
+      return lookup(u, o);
+    }),
+    "ok",
+  );
+  assert.equal(calls.length, 1);
+  assert.equal(await checkRoster({ ...opts, GUEST_INVITE: "12345" }, lookup), "configuration");
+  assert.equal(await checkRoster({ ...env, GUEST_INVITE: "123456" }, lookup), "configuration");
+  assert.equal(await checkRoster({ ...opts, ROSTER_CHECK: "first" }, lookup), "configuration");
+  assert.equal(await checkRoster({ ...opts, ROSTER_CHECK: "first\nfirst" }, lookup), "configuration");
+});

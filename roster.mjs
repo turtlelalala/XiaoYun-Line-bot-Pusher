@@ -11,7 +11,8 @@ export async function checkRoster(env, fetcher = fetch) {
     !env.LINE_CHANNEL_ACCESS_TOKEN ||
     ids.some((uid) => !/^U[a-f0-9]{32}$/.test(uid || "")) ||
     new Set(ids).size !== ids.length ||
-    expected.length !== ids.length ||
+    (env.GUEST_INVITE && (env.SECOND_LINE_USER_ID || !/^\d{6}$/.test(env.GUEST_INVITE))) ||
+    expected.length !== ids.length + (env.GUEST_INVITE ? 1 : 0) ||
     expected.some((n) => !n) ||
     new Set(expected).size !== expected.length
   )
