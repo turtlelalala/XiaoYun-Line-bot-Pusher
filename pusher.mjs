@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { validate } from "./core/src/check.mjs";
 import { run } from "./core/src/digest.mjs";
-import { readRemote } from "./core/src/preferences.mjs";
+import { readRemote, configureSchedule } from "./core/src/preferences.mjs";
 
 const config = JSON.parse(readFileSync(new URL("./config.json", import.meta.url), "utf8"));
 const env = { ...process.env, CAT_BIRTHDAY: config.birth_date };
@@ -23,7 +23,7 @@ async function sendOrVerify(uid, guest) {
   )
     return;
   const pref = await readRemote(env.MORNING_ORIGIN, env.MORNING_KEY, uid);
-  if (pref.paused) return;
+  if (pref.paused || pref.sent) return;
   const result = await run({ ...settings, CITY: pref.city });
   if (result === "missing-settings") throw Error("missing settings");
 }
@@ -32,6 +32,7 @@ try {
   await sendOrVerify(env.YOUR_LINE_USER_ID, false);
   const guest = env.SECOND_LINE_USER_ID;
   if (guest && guest !== env.YOUR_LINE_USER_ID) await sendOrVerify(guest, true);
+  if (env.ACTION === "verify") await configureSchedule(env);
   console.log(env.ACTION === "verify" ? "Validation passed without delivery." : "Schedule evaluated.");
 } catch {
   console.error("Check the LINE channel, private recipient settings, signed preference lookup and webhook.");
