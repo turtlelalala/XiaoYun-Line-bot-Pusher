@@ -1,6 +1,6 @@
 import { checkRoster } from "./roster.mjs";
-import { validate } from "./core/src/check.mjs";
-import { morningBatch } from "./core/src/delivery.mjs";
+import { checkWeather, validate } from "./core/src/check.mjs";
+import { inMorningWindow, morningBatch } from "./core/src/delivery.mjs";
 import { readRemote, configureSchedule } from "./core/src/preferences.mjs";
 
 const env = process.env;
@@ -14,6 +14,12 @@ async function current(slot, uid) {
   if (pref.slot !== slot || pref.mode !== mode || (!pref.paused && !pref.ready))
     throw Error("schedule mismatch");
   return pref;
+}
+
+async function weather() {
+  step = "live Worker weather card and LINE format check";
+  const source = await checkWeather(env);
+  console.log("Live Worker weather card passed LINE validation without delivery.", source);
 }
 
 async function verify() {
@@ -32,9 +38,14 @@ async function verify() {
   step = "schedule readback";
   for (const [slot, uid] of recipients) await current(slot, uid);
   console.log("Signed schedule readback passed. Validation passed without delivery.");
+  if (env.PROBE === "webhook") await weather();
 }
 
 async function backup() {
+  if (!inMorningWindow(new Date())) {
+    console.log("Skipped outside the morning window.");
+    return;
+  }
   const send = morningBatch(env);
   for (const [slot, uid] of recipients) {
     if (slot === "guest" && mode !== "daily") continue;
@@ -52,7 +63,8 @@ async function backup() {
 
 try {
   if (env.GITHUB_REF !== "refs/heads/main") throw Error("unexpected ref");
-  if (env.GITHUB_EVENT_NAME === "workflow_dispatch" && ["validate", "webhook"].includes(env.PROBE))
+  if (env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.PROBE === "weather") await weather();
+  else if (env.GITHUB_EVENT_NAME === "workflow_dispatch" && ["validate", "webhook"].includes(env.PROBE))
     await verify();
   else if (env.GITHUB_EVENT_NAME === "schedule" && mode !== "off") await backup();
   else throw Error("not enabled");

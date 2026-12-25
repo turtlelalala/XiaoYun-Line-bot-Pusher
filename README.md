@@ -1,8 +1,8 @@
 # 小雲早報的名單與備援
 
-每天由 Cloudflare Worker 在台北時間 08:17 投遞，08:37 重試。GitHub Actions 在 08:27 查詢已登記直接 ID 的收件人，當天還沒成功才補送。邀請配對的第二人由 Worker 單獨管理。中午後不再補送。
+每天由 Cloudflare Worker 在台北時間 08:17 投遞，08:29 與 08:37 只重試當天未成功者。GitHub Actions 預定 08:27 查詢已登記直接 ID 的收件人，當天還沒成功才補送。邀請配對的第二人由 Worker 單獨管理。GitHub 可能延後執行，中午起不再補送。
 
-主收件人收到天氣和日曆。第二人只收天氣。兩人各自控制預報點、暫停與恢復。禁止全體廣播。
+主收件人收到天氣和日曆。第二人只收天氣。兩人各自控制預報點、暫停與恢復。禁止全體廣播。若兩個天氣來源到 08:37 都沒恢復，主收件人保留日曆和「再查天氣」按鈕。第二人略過這次推播。
 
 ## 設定
 
@@ -13,9 +13,13 @@
 
 ## 如何驗證
 
-工作流程的 validate 檢查官方帳號、名單和兩種 LINE 卡片，再同步並讀回排程。webhook 另讓 LINE 測試空事件。兩者都不推播。失敗時只列出卡住的步驟與可用的 HTTP 狀態碼，方便分辨名單、LINE 格式、排程同步或投遞問題。只有排程事件能走備援投遞。
+- `weather` 讓正式 Worker 取得台北預報並產生卡片，再交由 LINE 驗證格式。無預報時檢查失敗。此模式不讀取或更新名單。
+- `validate` 檢查官方帳號、名單、天氣及日曆卡片，再同步並讀回排程。
+- `webhook` 執行上述兩項，也讓 LINE 測試空事件。
 
-[程式入口](pusher.mjs)和[核對名單](roster.mjs)共用[固定版本的核心](https://github.com/turtlelalala/XiaoYun-Line-bot/tree/e7b2ce507aad3ae950db9812f752b40918387e4b)。排版與天氣邏輯只改主程式。升級時同步更新工作流程的 ref 與上方連結，將固定版本放入 core 目錄，以 Node 24 跑 `node --test test/*.test.mjs`。
+三種手動檢查都不會發訊息。失敗時只列出卡住的步驟與可用的 HTTP 狀態碼，方便分辨名單、LINE 格式、排程同步或投遞問題。只有排程事件能走備援投遞。
+
+[程式入口](pusher.mjs)和[核對名單](roster.mjs)共用[固定版本的核心](https://github.com/turtlelalala/XiaoYun-Line-bot/tree/08f25cba83ba36d777d1dc77af7ec2becac8b5fc)。排版與天氣邏輯只改主程式。升級時同步更新工作流程的 ref 與上方連結，將固定版本放入 core 目錄，以 Node 24 跑 `node --test test/*.test.mjs`。
 
 ## 免費額度
 
