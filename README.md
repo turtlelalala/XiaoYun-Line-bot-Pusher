@@ -21,7 +21,7 @@
 
 手動檢查都不會發訊息。失敗時只列出卡住的步驟與可用的 HTTP 狀態碼，方便分辨名單、LINE 格式、排程同步或投遞問題。只有排程事件能走備援投遞。
 
-[程式入口](pusher.mjs)和[核對名單](roster.mjs)共用[固定版本的核心](https://github.com/turtlelalala/XiaoYun-Line-bot/tree/8d9f97f39ff6819c4a2aafa034de6392ce2395c8)。排版與天氣邏輯只改主程式。升級時同步更新工作流程的 ref 與上方連結，將固定版本放入 core 目錄，以 Node 24 跑 `node --test test/*.test.mjs`。
+[程式入口](pusher.mjs)和[核對名單](roster.mjs)共用[固定版本的核心](https://github.com/turtlelalala/XiaoYun-Line-bot/tree/7f88ba5dd04cfcfdbd3dd8446c57baf45738290e)。排版與天氣邏輯只改主程式。升級時同步更新工作流程的 ref 與上方連結，將固定版本放入 core 目錄，以 Node 24 跑 `node --test test/*.test.mjs`。
 
 ## 免費額度
 
