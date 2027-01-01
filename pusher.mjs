@@ -1,5 +1,5 @@
 import { checkRoster } from "./roster.mjs";
-import { checkWeather, validate } from "./core/src/check.mjs";
+import { checkVision, checkWeather, validate } from "./core/src/check.mjs";
 import { inMorningWindow, morningBatch } from "./core/src/delivery.mjs";
 import { readRemote, configureSchedule } from "./core/src/preferences.mjs";
 
@@ -64,6 +64,11 @@ async function backup() {
 try {
   if (env.GITHUB_REF !== "refs/heads/main") throw Error("unexpected ref");
   if (env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.PROBE === "weather") await weather();
+  else if (env.GITHUB_EVENT_NAME === "workflow_dispatch" && env.PROBE === "vision") {
+    step = "Sol image, context and LINE reply format check";
+    await checkVision(env);
+    console.log("Live Sol image and conversation passed. LINE validated two bubbles and a sticker without delivery.");
+  }
   else if (env.GITHUB_EVENT_NAME === "workflow_dispatch" && ["validate", "webhook"].includes(env.PROBE))
     await verify();
   else if (env.GITHUB_EVENT_NAME === "schedule" && mode !== "off") await backup();

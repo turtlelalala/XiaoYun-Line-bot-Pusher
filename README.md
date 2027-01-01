@@ -13,13 +13,15 @@
 
 ## 如何驗證
 
+- `vision` 每天最多手動測一次。正式 Worker 把公開日曆小圖和虛構對話交給 Sol，核對能否依前文答出對應物品，再讓 LINE 驗證兩則文字與貼圖。測試受同一份模型預算限制，不讀聊天室、收件名單或私人照片。沒有開啟 Sol 或可用額度不足時會失敗。
+
 - `weather` 讓正式 Worker 依預設區產生早報。若有設定第二預報區，一併檢查該區純天氣卡。LINE 只驗證格式，不會發送訊息。任何一份預報缺失都會失敗。此模式不讀取名單或個人的手動選擇，無法判斷配對狀態。
 - `validate` 檢查官方帳號、名單、天氣及日曆卡片，再同步並讀回排程。
 - `webhook` 執行上述兩項，也讓 LINE 測試空事件。
 
-三種手動檢查都不會發訊息。失敗時只列出卡住的步驟與可用的 HTTP 狀態碼，方便分辨名單、LINE 格式、排程同步或投遞問題。只有排程事件能走備援投遞。
+手動檢查都不會發訊息。失敗時只列出卡住的步驟與可用的 HTTP 狀態碼，方便分辨名單、LINE 格式、排程同步或投遞問題。只有排程事件能走備援投遞。
 
-[程式入口](pusher.mjs)和[核對名單](roster.mjs)共用[固定版本的核心](https://github.com/turtlelalala/XiaoYun-Line-bot/tree/a874341371810ac72a5c89487909b964895dd5e1)。排版與天氣邏輯只改主程式。升級時同步更新工作流程的 ref 與上方連結，將固定版本放入 core 目錄，以 Node 24 跑 `node --test test/*.test.mjs`。
+[程式入口](pusher.mjs)和[核對名單](roster.mjs)共用[固定版本的核心](https://github.com/turtlelalala/XiaoYun-Line-bot/tree/8d9f97f39ff6819c4a2aafa034de6392ce2395c8)。排版與天氣邏輯只改主程式。升級時同步更新工作流程的 ref 與上方連結，將固定版本放入 core 目錄，以 Node 24 跑 `node --test test/*.test.mjs`。
 
 ## 免費額度
 
